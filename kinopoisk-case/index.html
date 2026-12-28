@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0c0d">
+  <title>«Что смотреть» / Новый сценарий выбора фильма для Кинопоиска</title>
+  <meta name="description" content="Как сделать сам выбор фильма поводом открыть Кинопоиск. Лента коротких трейлеров с оценками друзей, интерактивный прототип и план A/B-теста.">
+  <style>html { background: #0c0c0d; }</style>
+  <link rel="preload" as="image" href="media/case-portraits.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="media/ios/icons.webp" media="(min-width: 761px)" fetchpriority="low">
+  <link rel="preload" as="image" href="media/reference/home-feature.webp" fetchpriority="low">
+  <link rel="canonical" href="https://matvei.pro/kinopoisk-case/">
+  <link rel="stylesheet" href="style.css?v=20261130-14">
+  <link rel="stylesheet" href="refinement.css?v=26">
+  <style>
+    html.preparing body { visibility: hidden; }
+    html.preparing::before {
+      content: "Кинопоиск";
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      color: #ff6500;
+      font: 700 22px system-ui, sans-serif;
+      opacity: 0;
+      animation: loading-label .15s .2s forwards;
+    }
+    @keyframes loading-label { to { opacity: 1; } }
+  </style>
+  <script>
+    (() => {
+      document.documentElement.classList.add('preparing');
+      const revealPage = () => document.documentElement.classList.remove('preparing');
+      const revealTimeout = setTimeout(revealPage, 3000);
+      const cover = new Image();
+      cover.fetchPriority = 'high';
+      cover.src = 'media/case-portraits.webp';
+      const ready = new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true}));
+      Promise.all([ready, cover.decode().catch(() => false)]).then(([, decoded]) => {
+        clearTimeout(revealTimeout);
+        const frames = document.querySelector('.caseFrames');
+        if (decoded === false) frames.classList.add('fallback');
+        revealPage();
+      });
+    })();
+  </script>
+</head>
+<body>
+<header class="mast">
+  <a class="brand" href="./" aria-label="Кинопоиск, начало"><img src="media/kinopoisk.png" alt="Кинопоиск" width="158"></a>
+  <nav class="mastActions" aria-label="О кейсе">
+    <button class="about" id="openBrief" aria-haspopup="dialog">Задание<span> кейса</span></button>
+    <button class="about" id="about" aria-haspopup="dialog">Моё решение</button>
+    <a class="about mastResume" href="https://matvei.pro/" target="_blank" rel="noopener">Резюме</a>
+  </nav>
+</header>
+<section id="caseIntro" class="caseIntro" aria-labelledby="caseTitle">
+  <div class="caseCopy">
+    <p class="caseLabel">Новый сценарий для Кинопоиска</p>
+    <h1 id="caseTitle">Что <em>смотреть</em></h1>
+    <p class="caseLead">Я хочу, чтобы сам выбор фильма стал поводом открыть Кинопоиск.</p>
+    <p class="caseSummary">Для этого я спроектировал ленту коротких трейлеров. Даже если до вечера ещё далеко, можно узнать, что понравилось друзьям, обсудить сцену и выбрать кино вместе.</p>
+    <button id="enterSolution" class="primary">Открыть прототип</button>
+  </div>
+  <div class="caseFrames" aria-hidden="true">
+    <div></div><div></div><div></div>
+  </div>
+</section>
+<main id="solution" hidden><section class="intro"><h1>Что <em>смотреть</em></h1><p class="eyebrow"><i></i> Интерактивный прототип</p><p class="lead">Выбирай кино по коротким превью.<br>Листай ленту, узнавай, что понравилось друзьям, и сохраняй фильмы на вечер.</p>
+<div class="sceneStrip" aria-hidden="true">
+  <span><img src="media/wide/wick.webp" width="960" height="540" alt=""></span>
+  <span><img src="media/wide/ballerina.webp" width="960" height="540" alt=""></span>
+  <span><img src="media/wide/opp.webp" width="960" height="540" alt=""></span>
+</div>
+<div class="solutionControls"><button id="toggleHints" hidden>Показать подсказки</button><button id="backToCase"><span class="desktopControlLabel">К описанию кейса</span><span class="mobileControlLabel">К кейсу</span></button><button id="backToLauncher" hidden><span class="desktopControlLabel">На рабочий стол</span><span class="mobileControlLabel">Рабочий стол</span></button></div><aside id="exploreHint" hidden aria-live="polite"><div class="hintTop"><small class="hintLabel">Подсказка</small><button id="closeHints" type="button" aria-label="Скрыть подсказки" title="Скрыть подсказки">×</button></div><b></b><p></p><div class="hintActions"><button id="prevHint" type="button" hidden>Назад</button><button id="tryHint" hidden></button><button id="nextHint">Дальше</button></div>
+<p class="launcherNote">Подсказки покажут, что изменилось в приложении и как его разделы связаны между собой. Чтобы попробовать интерфейс в свободном режиме, нажми на крестик в правом верхнем углу подсказки. Вернуться к подсказкам можно в любой момент кнопкой «Показать подсказки».</p></aside></section>
+<section class="stage" aria-label="Прототип приложения"><div class="phone" id="phone"><span class="phoneKeys" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div id="volumeDock" hidden><label><span class="srOnly">Громкость превью</span><input type="range" min="0" max="100" value="0" aria-label="Громкость превью"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q5 4 0 8"/></svg></label></div><div class="viewport" id="viewport"><div class="reels" id="reels" aria-label="Трейлеры"></div><div class="status"><b id="clock"></b><i aria-hidden="true"></i><span class="signals">
+<svg class="signalBars" viewBox="0 0 18 16" aria-hidden="true"><rect x="1" y="10" width="3" height="4" rx=".7"/><rect x="5" y="8" width="3" height="6" rx=".7"/><rect x="9" y="5" width="3" height="9" rx=".7"/><rect x="13" y="2" width="3" height="12" rx=".7"/></svg>
+<svg class="wifiIcon" viewBox="0 0 20 16" aria-hidden="true"><path d="M2.2 5a12.1 12.1 0 0 1 15.6 0M4.9 8a8.1 8.1 0 0 1 10.2 0M7.5 11a4 4 0 0 1 5 0"/><circle cx="10" cy="13.6" r="1.1"/></svg>
+<span id="battery" class="battery" role="img" aria-label="Индикатор батареи"><b aria-hidden="true"></b></span></span></div>
+<div class="phonehead"><div class="appname">Что смотреть</div><div class="tabs" id="tabs"></div></div>
+<nav class="nav" aria-label="Разделы приложения">
+<button id="homeNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg>Главное</button>
+<button id="feedNav"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke="none"/></svg>Что смотреть</button>
+<button id="ticketsNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 15 13-13 3 3a3 3 0 0 0 2.5 4.5L22 11 9 24l-3-3a3 3 0 0 0-2.5-4.5Z" transform="translate(1 0) scale(.92)"/><path d="m11 9 4 4"/></svg>Билеты</button>
+<button id="profileNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11v15l-5.5-3.6L4 22zM8 3h12v15"/></svg>Моё</button>
+<button id="searchNav"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5 5"/></svg>Поиск</button>
+</nav><button class="homeGesture" id="homeGesture" aria-label="На рабочий стол телефона" hidden></button><div class="notice" id="notice" role="status"></div><div id="overlay" class="overlay" hidden></div>
+<div id="tourLauncher">
+  <div class="iosGrid">
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:0%;--icon-y:0%;" aria-hidden="true"></span><small>Сообщения</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:0%;" aria-hidden="true"></span><small>Календарь</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:66.66667%;--icon-y:0%;" aria-hidden="true"></span><small>Фото</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:100%;--icon-y:0%;" aria-hidden="true"></span><small>Камера</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:0%;--icon-y:16.66667%;" aria-hidden="true"></span><small>Часы</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:16.66667%;" aria-hidden="true"></span><small>Карты</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:66.66667%;--icon-y:16.66667%;" aria-hidden="true"></span><small>Погода</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:100%;--icon-y:16.66667%;" aria-hidden="true"></span><small>Напоминания</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:0%;--icon-y:33.33333%;" aria-hidden="true"></span><small>Заметки</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:33.33333%;" aria-hidden="true"></span><small>Акции</small></div>
+    <button id="launchApp" class="iosApp kpApp" aria-label="Открыть Кинопоиск"><img src="media/ios/kinopoisk.webp" alt=""><small>Кинопоиск</small></button>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:100%;--icon-y:33.33333%;" aria-hidden="true"></span><small>App Store</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:0%;--icon-y:50%;" aria-hidden="true"></span><small>Подкасты</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:50%;" aria-hidden="true"></span><small>Книги</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:66.66667%;--icon-y:50%;" aria-hidden="true"></span><small>Дом</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:100%;--icon-y:50%;" aria-hidden="true"></span><small>Wallet</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:0%;--icon-y:66.66667%;" aria-hidden="true"></span><small>TV</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:66.66667%;" aria-hidden="true"></span><small>Здоровье</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:66.66667%;--icon-y:66.66667%;" aria-hidden="true"></span><small>Настройки</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:100%;--icon-y:66.66667%;" aria-hidden="true"></span><small>Файлы</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:0%;--icon-y:83.33333%;" aria-hidden="true"></span><small>Локатор</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:83.33333%;" aria-hidden="true"></span><small>FaceTime</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:66.66667%;--icon-y:83.33333%;" aria-hidden="true"></span><small>Watch</small></div>
+    <div class="iosApp"><span class="launcherIcon" style="--icon-x:100%;--icon-y:83.33333%;" aria-hidden="true"></span><small>Контакты</small></div>
+  </div>
+  <span class="iosSearch">⌕ Поиск</span>
+  <div class="iosDock">
+    <span class="launcherIcon" style="--icon-x:0%;--icon-y:100%;" role="img" aria-label="Телефон"></span>
+    <span class="launcherIcon" style="--icon-x:33.33333%;--icon-y:100%;" role="img" aria-label="Почта"></span>
+    <span class="launcherIcon" style="--icon-x:66.66667%;--icon-y:100%;" role="img" aria-label="Музыка"></span>
+    <span class="launcherIcon" style="--icon-x:100%;--icon-y:100%;" role="img" aria-label="Safari"></span></div></div></div><div id="guidePointer" aria-hidden="true"><svg viewBox="0 0 130 130">
+  <defs><marker id="guideArrowTip" markerWidth="16" markerHeight="24" markerUnits="userSpaceOnUse" refX="13" refY="12" orient="auto">
+    <path d="M3 2 L13 12 L3 22" stroke-linejoin="miter" stroke-linecap="round"/>
+  </marker></defs>
+  <path data-guide-line marker-end="url(#guideArrowTip)" stroke-linecap="round"/>
+</svg></div></div>
+
+</section></main>
+<dialog id="brief" aria-labelledby="briefTitle">
+  <form method="dialog">
+    <h2 id="briefTitle">Задание кейса</h2>
+    <button class="dismiss" aria-label="Закрыть">×</button>
+  </form>
+  <div class="caseDialogBody">
+    <ol>
+      <li>Выбрать известное мобильное приложение и предложить новую функцию или улучшить существующий сценарий.</li>
+      <li>Объяснить, какую задачу пользователя решает доработка, и выбрать метрики для проверки гипотезы.</li>
+      <li>С помощью ИИ собрать интерактивный прототип в дизайн-системе приложения. Показать экраны, переходы и реакции на действия пользователя, чтобы сценарий можно было передать в разработку.</li>
+      <li>Опубликовать прототип и описать, как шла работа и сколько времени она заняла.</li>
+    </ol>
+    <button class="caseNext" data-case-target="about">Моё решение</button>
+  </div>
+</dialog>
+<dialog id="info" aria-labelledby="solutionTitle">
+  <form method="dialog">
+    <h2 id="solutionTitle">Моё решение</h2>
+    <button class="dismiss" aria-label="Закрыть">×</button>
+  </form>
+  <div class="caseDialogBody">
+    <p>Представьте, что до конца обеденного перерыва осталось пять минут. Вы открываете Кинопоиск, замечаете в ленте фильм, который друг оценил на девять из десяти, смотрите трейлер и отправляете ему карточку с вопросом «Посмотрим вечером?»</p>
+    <p>Я связал ленту «Что смотреть» с перепиской и коллекциями в «Моём». Моя гипотеза — короткий ролик поможет понять, подходит ли фильм, а рекомендации друзей дадут повод чаще заходить за идеями. Вечером останется открыть «Буду смотреть» и запустить выбранный фильм.</p>
+    <details>
+      <summary>Как устроен выбор фильма</summary>
+      <h3>Три ленты в «Что смотреть»</h3>
+      <p>«Для вас» учитывает лайки и показывает похожее кино. В «Друзьях» видно, кто из знакомых посмотрел, оценил или обсудил фильм. «Популярное» помогает начать выбор, когда ещё нет истории просмотров.</p>
+      <p>Ролики можно листать свайпом, ставить на паузу, перематывать и смотреть со звуком или без него. «Ещё» раскрывает описание прямо в ленте. По нажатию на название открывается карточка с сюжетом, актёрами, похожими фильмами и полным трейлером, если он доступен. «Назад» возвращает к тому же ролику.</p>
+      <h3>Что остаётся в «Моём»</h3>
+      <p>Закладка под роликом сохраняет и превью, и фильм. Закладка в карточке добавляет только фильм в «Буду смотреть». Лайк отправляет ролик в «Понравившиеся превью». Обе папки с роликами я поставил первыми, чтобы находку было легко пересмотреть.</p>
+    </details>
+    <details>
+      <summary>Общение и личный прогресс</summary>
+      <p>Под трейлером можно обсудить сцену, ответить другому зрителю и отметить полезный комментарий. Ссылку на ролик можно скопировать и отправить за пределы приложения.</p>
+      <p>В «Моём» можно найти друга по имени или нику, отправить текст, фото с предпросмотром или карточку фильма из каталога. Друг откроет карточку прямо из чата.</p>
+      <p>На экран «Мой уровень» ведут профиль и задание на Главной. Здесь видны баллы, прогресс и правила для девяти уровней. За сохранения, лайки и комментарии начисляются баллы с ограничениями на повторы. Уровень зрителя виден рядом с его комментарием.</p>
+      <p>В полной версии я бы давал больше баллов за досмотренные фильмы, оценки, рекомендации и полезные отзывы. Ещё одна идея — подарки самым активным зрителям по итогам года.</p>
+    </details>
+    <details>
+      <summary>Как я работал с дизайн-системой</summary>
+      <p>Я выбрал Кинопоиск за узнаваемую тёмную палитру, оранжевые акценты и знакомую навигацию. Чтобы новая лента вписалась в приложение, я использовал те же принципы оформления подборок и карточек. Из ленты, Главной и Поиска зритель попадает в привычную карточку фильма.</p>
+      <p>На Главной я сохранил витрину и продолжение просмотра, в «Билетах» — афишу, в «Поиске» — фильтры. На компьютере рядом с телефоном появляется пошаговый обзор. На смартфоне можно сразу попробовать сценарий и при желании включить подсказки под экраном.</p>
+    </details>
+    <details>
+      <summary>Метрики и A/B-тест</summary>
+      <p>В A/B-тесте я бы случайно разделил зрителей на две группы. Одной оставил бы текущий интерфейс, другой показал бы новую ленту. Отсчёт в обеих группах начинал бы с открытия приложения. Продолжение ранее начатых фильмов измерял бы отдельно.</p>
+      <h3>Чаще ли запускают фильм?</h3>
+      <p>Главная метрика — доля зрителей, запустивших фильм в той же сессии (Play Start Conversion Rate). Ожидаю роста. Дополнительно проверил бы, какую долю фильмов, сохранённых из превью, зрители включили в течение семи дней.</p>
+      <h3>Быстрее ли выбирают?</h3>
+      <p>Ожидаю, что медианное время до запуска фильма (Median Time to First Play) сократится. Смотрел бы на него вместе с конверсией, чтобы учесть и тех, кто ушёл без выбора.</p>
+      <h3>Появился ли повод вернуться?</h3>
+      <p>Чтобы проверить интерес к самому выбору, я бы сравнил долю зрителей, которые в другой день снова открыли приложение и сохранили, обсудили или отправили фильм ещё до начала просмотра. В обеих группах считал бы такие возвраты на 1-й, 7-й и 30-й день (D1, D7, D30). Отдельно следил бы за числом уникальных зрителей, которые выбирают кино за день, неделю и месяц (DAU, WAU, MAU).</p>
+      <p>Среднюю длительность сессии и время в ленте измерял бы отдельно. Если зрители дольше листают ролики, но реже запускают фильмы, гипотезу стоит пересмотреть.</p>
+    </details>
+    <details>
+      <summary>Работа с ИИ и сроки</summary>
+      <p>На рабочую версию ушло около <strong>4,5 часа</strong> с первого запроса к ИИ. Я дорабатывал кейс несколько дней, а между подходами продумывал сценарии и рисовал связи между экранами на бумаге.</p>
+      <p>Сначала я составил карту пути зрителя (CJM) от короткого ролика до выбора фильма. Затем выбрал экраны и передал ИИ-агенту сценарий и референсы. Первую кликабельную версию получил за 15 минут. Ещё около двух часов заняли связи между лентой, карточками, сохранениями и «Моим».</p>
+      <p>За следующие 2–2,5 часа я проверил возвраты, лайки и закладки, уточнил подсказки, доработал переписку и адаптировал экраны под телефон. ИИ-агент писал код на HTML, CSS и JavaScript. Я сравнивал результат с референсами и решал, что изменить.</p>
+      <p>Разработчику прототип показывает переходы и состояния интерфейса. Рекомендации, контакты и переписка используют демонстрационные данные. Действия сохраняются в браузере.</p>
+    </details>
+    <button class="caseNext" data-case-target="enterSolution">Открыть прототип</button>
+  </div>
+</dialog>
+<script src="catalog.js"></script><script src="cast.js"></script><script src="social.js?v=20261129-11"></script><script src="extra-films.js"></script><script src="actor-portraits.js?v=20261130-12"></script><script src="film-card.js?v=20261130-12"></script><script src="volume.js"></script><script src="reference-data.js?v=20261129-12"></script><script src="reference-catalog.js?v=20261130-8"></script><script src="context.js?v=20261130-8"></script><script src="levels.js?v=20261129-3"></script><script src="onboarding.js?v=21"></script><script src="chat.js?v=20261130-6"></script><script src="app.js?v=16"></script></body></html>
